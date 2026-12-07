@@ -1,40 +1,15 @@
 {
   "repository": "asgeirtj/system_prompts_leaks",
   "branch": "main",
-  "reviewed_commit": "c607f91ed3e6a6874c294976895728ec54bf553e",
+  "reviewed_commit": "dc6d947062e54edc7f6859d51c61183ba31a0f85",
   "prompts": [
     {
       "target": "local-plugins/ptc-workflow/full-prompts/claude-opus-5-5.md",
-      "revision": "0aa4be305d75f23db32977ee255dbd430c27e2e6",
+      "revision": "dc6d947062e54edc7f6859d51c61183ba31a0f85",
       "path": "Anthropic/claude-code/claude-code-opus-5.5.md",
       "lines": [
         [
           15,
-          83
-        ],
-        [
-          89,
-          90
-        ],
-        [
-          92,
-          129
-        ],
-        [
-          230,
-          338
-        ]
-      ],
-      "separator": "",
-      "sha256": "e9520d422aa6a214fe828f19842a429dfbd1209c9038401bde5c93f116fb722f"
-    },
-    {
-      "target": "local-plugins/ptc-workflow/full-prompts/claude-sonnet-5-5.md",
-      "revision": "0aa4be305d75f23db32977ee255dbd430c27e2e6",
-      "path": "Anthropic/claude-code/claude-code-sonnet-5.5.md",
-      "lines": [
-        [
-          13,
           81
         ],
         [
@@ -43,15 +18,40 @@
         ],
         [
           90,
-          125
+          127
         ],
         [
-          226,
-          330
+          230,
+          325
         ]
       ],
       "separator": "",
-      "sha256": "d76af8c0874049e01d1618707d0d161952e720ac84e7aeaf4382ab2f20b3f31c"
+      "sha256": "7340bb06d32844394306097a48f375687af527da66d7b9521303a89e1cc184e7"
+    },
+    {
+      "target": "local-plugins/ptc-workflow/full-prompts/claude-sonnet-5-5.md",
+      "revision": "dc6d947062e54edc7f6859d51c61183ba31a0f85",
+      "path": "Anthropic/claude-code/claude-code-sonnet-5.5.md",
+      "lines": [
+        [
+          13,
+          79
+        ],
+        [
+          85,
+          86
+        ],
+        [
+          88,
+          123
+        ],
+        [
+          226,
+          317
+        ]
+      ],
+      "separator": "",
+      "sha256": "74c29a8f19b549c0ce4efa1e5eb34c4bcf774e5d776d600699bfca89b0fe3173"
     },
     {
       "target": "local-plugins/ptc-workflow/full-prompts/openai-astra-6-2.md",
@@ -145,7 +145,7 @@
     },
     {
       "target": "local-plugins/ptc-workflow/full-prompts/claude-haiku-5-5.md",
-      "revision": "74761cc521a4ea73a603b54e7465e057de8ced19",
+      "revision": "dc6d947062e54edc7f6859d51c61183ba31a0f85",
       "path": "Anthropic/claude-code/claude-code-haiku-5.5.md",
       "lines": [
         [
@@ -154,11 +154,11 @@
         ],
         [
           9,
-          18
+          16
         ],
         [
-          107,
-          127
+          105,
+          125
         ],
         [
           228,
@@ -166,11 +166,11 @@
         ]
       ],
       "separator": "\n",
-      "sha256": "f0b454f35719e73f59fa1c7f7ec0b729f18e8fa39877acfcf91d1d69aa4b3d26"
+      "sha256": "e4c95810faa444079f243f60ef863a2ca35efe1e45610aed6cadcd8a793fa90b"
     },
     {
       "target": "local-plugins/ptc-workflow/full-prompts/claude-fable-5-1.md",
-      "revision": "74761cc521a4ea73a603b54e7465e057de8ced19",
+      "revision": "dc6d947062e54edc7f6859d51c61183ba31a0f85",
       "path": "Anthropic/claude-code/claude-code-fable-5.1.md",
       "lines": [
         [
@@ -179,11 +179,11 @@
         ],
         [
           21,
-          30
+          28
         ],
         [
-          123,
-          163
+          121,
+          161
         ],
         [
           264,
@@ -191,11 +191,11 @@
         ]
       ],
       "separator": "\n",
-      "sha256": "7ebb69d791a10fcf3cc8b8d77771e44783f9ba0f7be336e3ff7261184a8f70c1"
+      "sha256": "007703d1d717e659a88c7e6398476608a8e3d5d15f959ccabd680e103b433121"
     },
     {
       "target": "local-plugins/ptc-workflow/full-prompts/claude-opus-5.md",
-      "revision": "74761cc521a4ea73a603b54e7465e057de8ced19",
+      "revision": "dc6d947062e54edc7f6859d51c61183ba31a0f85",
       "path": "Anthropic/claude-code/claude-code-opus-5.md",
       "lines": [
         [
@@ -204,11 +204,11 @@
         ],
         [
           21,
-          30
+          28
         ],
         [
-          119,
-          143
+          117,
+          141
         ],
         [
           244,
@@ -216,11 +216,11 @@
         ]
       ],
       "separator": "\n",
-      "sha256": "eb8ee9d5e0b3d26f9a3aeb66577f2f7730fb35e08351d2f1c3df1dc4b2996182"
+      "sha256": "4fbc709d8177408452cc603be92c7a71dd446882cfc68cf908862fb033f96860"
     },
     {
       "target": "local-plugins/ptc-workflow/full-prompts/claude-opus-4-8.md",
-      "revision": "74761cc521a4ea73a603b54e7465e057de8ced19",
+      "revision": "dc6d947062e54edc7f6859d51c61183ba31a0f85",
       "path": "Anthropic/claude-code/claude-code-opus-4.8.md",
       "lines": [
         [
@@ -229,11 +229,11 @@
         ],
         [
           21,
-          30
+          28
         ],
         [
-          119,
-          129
+          117,
+          127
         ],
         [
           230,
@@ -241,11 +241,11 @@
         ]
       ],
       "separator": "\n",
-      "sha256": "f5d12f457c6f03c2c53e6afb1f4d31f7f8e2c4019f4f90a494957042a75f55ac"
+      "sha256": "164a94aece81c55ef07234eedbe729ea6af96c40dae9e9bf2c114f21c2830649"
     },
     {
       "target": "local-plugins/ptc-workflow/full-prompts/claude-sonnet-5.md",
-      "revision": "74761cc521a4ea73a603b54e7465e057de8ced19",
+      "revision": "dc6d947062e54edc7f6859d51c61183ba31a0f85",
       "path": "Anthropic/claude-code/claude-code-sonnet-5.md",
       "lines": [
         [
@@ -254,23 +254,23 @@
         ],
         [
           22,
-          70
+          68
         ],
         [
-          118,
-          134
+          116,
+          132
         ],
         [
-          284,
-          294
+          283,
+          293
         ],
         [
-          403,
-          414
+          404,
+          415
         ]
       ],
       "separator": "\n",
-      "sha256": "5ea40e0a00aa833765ed67c3ae51a6a8eb3cbb9a3730ab073db333cfe0231532"
+      "sha256": "170d97deb34136783e7b5440b2c4e735a93a4902b88165ee6ef2aaa6c28f63ff"
     },
     {
       "target": "local-plugins/ptc-workflow/full-prompts/grok-4-7.md",
@@ -325,45 +325,45 @@
     },
     {
       "target": "local-plugins/ptc-workflow/full-prompts/antigravity-cli.md",
-      "revision": "74761cc521a4ea73a603b54e7465e057de8ced19",
+      "revision": "dc6d947062e54edc7f6859d51c61183ba31a0f85",
       "path": "Google/antigravity/antigravity-cli.md",
       "lines": [
         [
-          94,
-          115
+          86,
+          100
         ],
         [
-          140,
-          157
+          121,
+          138
         ],
         [
-          178,
-          198
+          159,
+          177
         ]
       ],
       "separator": "\n",
-      "sha256": "9318fe8aed480bc9638f20203ec84ba4cb464df54f3bdc59d5a50102cacf0848"
+      "sha256": "d718ce0b006027e1f8cd2a78d0d5d6864e18e7b4616e0919cb3bf84675bd4e02"
     },
     {
       "target": "local-plugins/ptc-workflow/fable-5.2-system.md",
-      "revision": "0aa4be305d75f23db32977ee255dbd430c27e2e6",
+      "revision": "dc6d947062e54edc7f6859d51c61183ba31a0f85",
       "path": "Anthropic/claude-code/claude-code-fable-5.2.md",
       "lines": [
         [
           15,
-          87
+          85
         ],
         [
-          93,
-          153
+          91,
+          151
         ],
         [
           254,
-          358
+          345
         ]
       ],
       "separator": "",
-      "sha256": "133b7acf3e6fdaee89312dc818dfbf4e08a3dcf08dbb744f7230d9e6fe44698a"
+      "sha256": "13df759d421237886e21ceaab837e81b2af74b0f60f503c8dd076f3c3a0892f9"
     },
     {
       "target": "local-plugins/ptc-astra/astra-6.2.md",
