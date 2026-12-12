@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import shutil
 import subprocess
 from tempfile import TemporaryDirectory
 import unittest
@@ -54,8 +55,8 @@ class PresetTests(unittest.TestCase):
 
     def test_configuration_catalog_and_archive_references(self):
         lock, catalog = presets.spec()
-        self.assertEqual(len(catalog), 54)
-        self.assertEqual(len(lock["prompts"]), 19)
+        self.assertEqual(len(catalog), 56)
+        self.assertEqual(len(lock["prompts"]), 20)
         self.assertFalse(any(item["id"].startswith("ptc-workflow-deepseek") for item in catalog))
         self.assertFalse(any(item["name"].startswith("PTC ") for item in catalog))
         declared_paths = {item["target"] for item in lock["prompts"]}
@@ -66,6 +67,27 @@ class PresetTests(unittest.TestCase):
                                    script.read_text(encoding="utf-8-sig")):
                 expected.add((script.parent / name).relative_to(presets.PRESETS).as_posix())
         self.assertEqual(declared_paths, expected)
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is required for the plugin test")
+    def test_astra_63_parallel_admissions(self):
+        with TemporaryDirectory() as temp:
+            plugins = Path(temp) / "local-plugins"
+            shutil.copytree(presets.PRESETS / "local-plugins", plugins)
+            fixture = plugins / "ptc-workflow/full-prompts/openai-astra-6-3.md"
+            fixture.write_text("# Personality\n", encoding="utf-8")
+            subprocess.run(["node", Path(__file__).with_name("astra-delegation.mjs"), plugins],
+                           check=True, timeout=30)
+
+    def test_astra_63_selective_sources(self):
+        lock, catalog = presets.spec()
+        template = (presets.PRESETS / "ptc.patch.yml.in").read_text(encoding="utf-8")
+        self.assertEqual(presets.prompt_targets(template, {"astra-6-3"}, lock["prompts"]), [])
+        full, = presets.prompt_targets(template, {"astra-6-3-full"}, lock["prompts"])
+        self.assertEqual(full["path"], "OpenAI/Codex/gpt-6.3-astra.md")
+        self.assertEqual(full["lines"], [[1, 148]])
+        self.assertEqual({x["target"] for x in presets.prompt_targets(
+            template, {item["id"] for item in catalog}, lock["prompts"]
+        )}, {x["target"] for x in lock["prompts"]})
 
     def test_reconstruction_is_checked_by_exact_hash(self):
         source = b"alpha\nomitted\nbeta\n"

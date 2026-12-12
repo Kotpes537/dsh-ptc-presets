@@ -8,6 +8,7 @@ const expanded = { high: 2, max: 4 };
 const models = new Map([
   ['claudefable52', expanded],
   ['claudeopus55', expanded],
+  ['gpt63astra', expanded],
   ['gpt62astra', expanded],
   ['claudesonnet55', standard],
   ['gpt62sol', standard],
@@ -62,9 +63,11 @@ export async function resolveEffort(llm, agent, selection, signal) {
   }
 }
 
-export function delegationLimit(selection, effort) {
+export function delegationLimit(selection, effort, preset) {
   const model = modelKey(selection?.model);
   const level = effort === 'xhigh' && topEffortAliases.has(model) ? 'max' : effort;
   if (level !== 'high' && level !== 'max') return undefined;
+  // Astra 6.3 also supports a single shared backend for the whole team.
+  if (preset === 'astra-6-3' || preset === 'astra-6-3-full') return expanded[level];
   return (models.get(model) ?? standard)[level];
 }

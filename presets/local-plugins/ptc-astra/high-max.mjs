@@ -26,7 +26,7 @@ function isLead(agent) {
   return header && header.origin !== 'subagent' && !(header.delegationDepth > 0);
 }
 
-export function apply(ctx) {
+export function apply(ctx, { presetId } = {}) {
   const delegationTool = ({ scope, toolSet }) =>
     ['subagent', 'subagent_fork'].find(tool => ctx.tools.get(tool, scope, toolSet));
 
@@ -34,7 +34,7 @@ export function apply(ctx) {
     const { agent, modelSelection } = context;
     if (!isLead(agent) || !modelSelection) return '';
     const effort = effectiveEffort(agent, modelSelection);
-    const limit = delegationLimit(modelSelection, effort);
+    const limit = delegationLimit(modelSelection, effort, presetId);
     if (limit === undefined) return '';
     const toolName = delegationTool(context);
     if (!toolName) return '';

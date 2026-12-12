@@ -15,6 +15,7 @@ const managedPresets = new Set([
   'qwen',
   'opus-5-5-full',
   'sonnet-5-5-full',
+  'astra-6-3-full',
   'astra-6-2-full',
   'sol-6-2-full',
   'glm-5-3-full',
@@ -33,6 +34,7 @@ const managedPresets = new Set([
   'fable-5-2',
   'opus-5-5',
   'sonnet-5-5',
+  'astra-6-3',
   'astra-6-2',
   'sol-6-2',
   'glm-5-3',
@@ -73,7 +75,8 @@ export function apply(ctx) {
   ctx.on('tools/execute', async (exec, next) => {
     if (!exec.agent || !delegation.has(exec.name)) return next();
     const root = ctx.subagents.rootOf(exec.agent);
-    if (!managedPreset(ctx.agentPresets.composedPreset(root.ctx))) return next();
+    const preset = ctx.agentPresets.composedPreset(root.ctx);
+    if (!managedPreset(preset)) return next();
 
     // Serialize admission, not subagent work. Native spawn returns after the
     // child is published, so another call sees the occupied slot immediately.
@@ -83,7 +86,7 @@ export function apply(ctx) {
       const activeRequest = root.status === 'running' ? root.session.requestHeader()?.config : undefined;
       const selection = activeRequest ?? root.model.current();
       const effort = await resolveEffort(ctx.llm, root, selection, exec.signal);
-      const limit = delegationLimit(selection, effort);
+      const limit = delegationLimit(selection, effort, preset);
       if (limit === undefined) return next();
 
       if (exec.name === 'send_message') {

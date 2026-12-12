@@ -43,7 +43,7 @@ foreach ($entry in $manifest.files) {
             }
             if ((Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash -ne $entry.sha256) {
                 $converted = Convert-LegacyIds ([IO.File]::ReadAllText($destination))
-                if ((Get-FileHash -LiteralPath $destination).Hash -ne $legacyPlugins.PSObject.Properties[$relative].Value -and $converted.Replace("`r`n", "`n") -cne ([IO.File]::ReadAllText($source)).Replace("`r`n", "`n")) {
+                if ((Get-FileHash -LiteralPath $destination).Hash -notin @($legacyPlugins.PSObject.Properties[$relative].Value) -and $converted.Replace("`r`n", "`n") -cne ([IO.File]::ReadAllText($source)).Replace("`r`n", "`n")) {
                     throw "Existing plugin file differs. Review it before migrating: $destination"
                 }
             }
@@ -135,7 +135,7 @@ foreach ($file in $pluginFiles) {
         [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($file.Destination))
         [IO.File]::Copy($file.Source, $file.Destination)
     } elseif ((Get-FileHash -LiteralPath $file.Source).Hash -ne (Get-FileHash -LiteralPath $file.Destination).Hash) {
-        $backup = $file.Destination + '.pre-short-ids-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff')
+        $backup = $file.Destination + '.pre-ptc-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff')
         Copy-Item -LiteralPath $file.Destination -Destination $backup -ErrorAction Stop
         Copy-Item -LiteralPath $file.Source -Destination $file.Destination -ErrorAction Stop
     }

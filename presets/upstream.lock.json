@@ -54,6 +54,19 @@
       "sha256": "74c29a8f19b549c0ce4efa1e5eb34c4bcf774e5d776d600699bfca89b0fe3173"
     },
     {
+      "target": "local-plugins/ptc-workflow/full-prompts/openai-astra-6-3.md",
+      "revision": "f9540366a09c2375270a614cdd7b25b9c79ee252",
+      "path": "OpenAI/Codex/gpt-6.3-astra.md",
+      "lines": [
+        [
+          1,
+          148
+        ]
+      ],
+      "separator": "\n",
+      "sha256": "77658e938e7a1fd903fdae1529835067d5e9abdc7211bce3ceb772805bfc7f96"
+    },
+    {
       "target": "local-plugins/ptc-workflow/full-prompts/openai-astra-6-2.md",
       "revision": "0aa4be305d75f23db32977ee255dbd430c27e2e6",
       "path": "OpenAI/Codex/gpt-6.2-astra.md",

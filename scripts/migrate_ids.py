@@ -29,7 +29,8 @@ def migrate(profile, apply=False):
             raise ValueError(f'Linked profile path: {path}')
         old = path.read_bytes()
         relative = path.relative_to(profile).as_posix()
-        if relative in legacy and presets.sha256(old) == legacy[relative]:
+        previous = legacy.get(relative, [])
+        if presets.sha256(old) in (previous if isinstance(previous, list) else [previous]):
             new = (presets.PRESETS / relative).read_bytes()
         else:
             text = old.decode('utf-8-sig')

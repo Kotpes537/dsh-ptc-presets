@@ -673,6 +673,41 @@
           - id: workflow-instructions
             name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/full-prompts/index.mjs?v=3'
             config: { source: claude-sonnet-5-5 }
+    - id: preset-astra-6-3-full
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: astra-6-3-full
+        name: "GPT-6.3 Astra Full"
+        description: "Архивная инструкция Astra 6.3 с правилами DSH. На Max до четырёх помощников."
+        order: 2.304
+        plugins:
+          - *wf_persona
+          - *wf_agent_instructions
+          - *wf_time_context
+          - *wf_tool_bash
+          - *wf_tool_pwsh
+          - *wf_tool_fs
+          - *wf_tool_fs_search
+          - *wf_tool_jobs
+          - *wf_tool_schedule
+          - *wf_skill_filesystem
+          - *wf_tool_skill
+          - *wf_command_goal
+          - *wf_tool_goal
+          - *wf_planning
+          - *wf_compaction
+          - *wf_delegation
+          - *wf_tool_ask_user
+          - *wf_tool_todo
+          - *wf_tool_web
+          - *wf_tool_executor_ptc
+          - *wf_present
+          - *wf_tool_office
+          - *wf_tool_plugin_manager
+          - *wf_tool_plugin_market
+          - id: workflow-instructions
+            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/full-prompts/index.mjs?v=3'
+            config: { source: openai-astra-6-3 }
     - id: preset-astra-6-2-full
       name: '@deepseek-ai/dsh-agent-preset'
       config:
@@ -1309,6 +1344,41 @@
           - id: workflow-instructions
             name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/index.mjs?v=4'
             config: { variant: anthropic }
+    - id: preset-astra-6-3
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: astra-6-3
+        name: "GPT-6.3 Astra"
+        description: "Короткие правила Astra 6.3 для DSH. На Max до четырёх помощников."
+        order: 2.303
+        plugins:
+          - *wf_persona
+          - *wf_agent_instructions
+          - *wf_time_context
+          - *wf_tool_bash
+          - *wf_tool_pwsh
+          - *wf_tool_fs
+          - *wf_tool_fs_search
+          - *wf_tool_jobs
+          - *wf_tool_schedule
+          - *wf_skill_filesystem
+          - *wf_tool_skill
+          - *wf_command_goal
+          - *wf_tool_goal
+          - *wf_planning
+          - *wf_compaction
+          - *wf_delegation
+          - *wf_tool_ask_user
+          - *wf_tool_todo
+          - *wf_tool_web
+          - *wf_tool_executor_ptc
+          - *wf_present
+          - *wf_tool_office
+          - *wf_tool_plugin_manager
+          - *wf_tool_plugin_market
+          - id: workflow-instructions
+            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/index.mjs?v=4'
+            config: { variant: openai-astra-6-3 }
     - id: preset-astra-6-2
       name: '@deepseek-ai/dsh-agent-preset'
       config:

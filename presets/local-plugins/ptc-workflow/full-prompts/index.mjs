@@ -8,6 +8,7 @@ export const inject = ['systemPrompt', 'tools', 'llm'];
 const promptFiles = {
   'claude-opus-5-5': 'claude-opus-5-5.md',
   'claude-sonnet-5-5': 'claude-sonnet-5-5.md',
+  'openai-astra-6-3': 'openai-astra-6-3.md',
   'openai-astra-6-2': 'openai-astra-6-2.md',
   'openai-sol-6-2': 'openai-sol-6-2.md',
   'glm-5-3': 'glm-5-3.md',
@@ -53,5 +54,5 @@ export function apply(ctx, config = {}) {
     interpolate: false,
     text: original,
   });
-  applyHighMax(ctx);
+  applyHighMax(ctx, { presetId: source === 'openai-astra-6-3' ? 'astra-6-3-full' : undefined });
 }

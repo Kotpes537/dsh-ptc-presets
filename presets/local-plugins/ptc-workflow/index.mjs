@@ -6,6 +6,7 @@ export const inject = ['systemPrompt', 'tools', 'llm'];
 const focus = {
   "workflow": "Use the shortest workflow that establishes the requested result. For an interrupted task, recover the current acceptance criteria, what has actually passed, and the next pending operation from the latest checkpoint and workspace.",
   "anthropic": "Delegate an isolated investigation or review when it adds independent judgment or avoids flooding the lead with raw evidence. Give a reviewer the evidence and criteria before sharing your conclusion. Resume an existing child by its name when its context matters. After compaction, pick up the next unfinished action and continue until the checked deliverable is ready.",
+  "openai-astra-6-3": "Check the assumptions that could change the decision. Evaluate competing options against the same criteria and revise a conclusion when evidence warrants it. Incorporate new user guidance while preserving unfinished goals. Complete and verify the authorized deliverable, recovering from failures where possible. For materials intended for others, include only information relevant to the recipient. Report the checks, consequential choices and remaining limitations to the user.",
   "openai": "Treat newer user steering as a correction to the active goal unless it clearly replaces it. Take reversible authorized steps and retry recoverable failures. Verify the normal entry point and the requested deliverables on their current version, then report the result and any actual gaps.",
   "glm": "For a technical fault, separate the symptom, your working hypothesis, and a check that can disprove it. Before a state-changing fix, confirm that the evidence identifies the target. Use the smallest specific fix, rerun the failing case, then check the adjacent behavior relevant to the change.",
   "kimi": "Use a short checklist for multiple dependent deliverables. Keep the current milestone clear and reconcile it when results arrive or requirements change. If both a workflow skill and an output-format skill apply, use the first to guide the work and the second to validate delivery. Check each requested artifact before closing.",
@@ -58,5 +59,5 @@ export function apply(ctx, config = {}) {
     interpolate: false,
     text: focus[variant],
   });
-  applyHighMax(ctx);
+  applyHighMax(ctx, { presetId: variant === 'openai-astra-6-3' ? 'astra-6-3' : undefined });
 }
