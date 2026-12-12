@@ -95,3 +95,50 @@ jobs:
           $before = (Get-FileHash -LiteralPath $patch).Hash
           & ./dist/model/Install-DSH-PTC.ps1 -ProfileDir $profileFixture
           if ((Get-FileHash -LiteralPath $patch).Hash -ne $before) { throw 'Model reinstall changed the research setup' }
+
+  release:
+    needs: presets
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: windows-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    concurrency:
+      group: presets-release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Build and verify release assets
+        shell: pwsh
+        run: |
+          python scripts/presets.py build --team all --output dist/DSH-All.zip
+          if ($LASTEXITCODE) { throw 'Full build failed' }
+          python scripts/presets.py build --preset astra-6-3 --preset astra-6-3-full --output dist/DSH-Astra-6.3.zip
+          if ($LASTEXITCODE) { throw 'Astra build failed' }
+          foreach ($name in 'DSH-All', 'DSH-Astra-6.3') {
+            Expand-Archive -LiteralPath "dist/$name.zip" -DestinationPath "dist/$name"
+            $fixture = New-Item -ItemType Directory -Path "dist/test-$name"
+            & "./dist/$name/Install-DSH-PTC.ps1" -ProfileDir $fixture.FullName
+            $config = Get-Content "$fixture/cordis.patch.yml" -Raw
+            if ($config -notmatch 'id: preset-astra-6-3-full' -or $config -notmatch 'id: preset-astra-6-3\r?\n') { throw 'Missing Astra presets' }
+            node tests/astra-delegation.mjs "$fixture/local-plugins"
+            if ($LASTEXITCODE) { throw 'Delegation checks failed' }
+          }
+          Get-FileHash dist/*.zip | ForEach-Object { $_.Hash.ToLowerInvariant() + '  ' + (Split-Path $_.Path -Leaf) } | Set-Content dist/SHA256SUMS.txt -Encoding ascii
+      - name: Publish public ZIP files
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $head = gh api "repos/$env:GITHUB_REPOSITORY/commits/main" --jq .sha
+          if ($LASTEXITCODE) { throw 'Cannot check main' }
+          if ($head -ne $env:GITHUB_SHA) { Write-Output 'Newer commit on main'; exit 0 }
+          $tag = "presets-$($env:GITHUB_SHA.Substring(0,12))"
+          $published = gh api "repos/$env:GITHUB_REPOSITORY/releases" --jq '.[].tag_name'
+          if ($LASTEXITCODE) { throw 'Cannot check existing releases' }
+          if ($tag -in $published) { Write-Output 'Already released'; exit 0 }
+          $notes = 'Скачайте DSH-All.zip для всех модельных пресетов и связок или DSH-Astra-6.3.zip для двух версий Astra. Распакуйте ZIP и передайте папку ИИ для установки по [инструкции](https://github.com/Kotpes537/dsh-ptc-presets/blob/main/INSTALL-FOR-AI.md). Research Manager устанавливается отдельно.'
+          gh release create $tag dist/DSH-All.zip dist/DSH-Astra-6.3.zip dist/SHA256SUMS.txt --target $env:GITHUB_SHA --title "DSH Presets · $tag" --notes $notes --latest
+          if ($LASTEXITCODE) { throw 'Release failed' }

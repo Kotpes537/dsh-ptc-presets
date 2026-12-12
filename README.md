@@ -2,7 +2,15 @@
 
 56 пресетов для DeepSeek Harness Desktop. В комплекте адаптированные инструкции, архивные варианты Full, правила делегирования и навыки для продолжения длинных задач и проверки результата. Модель, провайдер и режим рассуждения выбираются отдельно в DSH.
 
-## Установка на Windows
+## Готовые архивы для Windows
+
+- [Скачать все 56 модельных пресетов и 10 связок](https://github.com/Kotpes537/dsh-ptc-presets/releases/latest/download/DSH-All.zip)
+- [Скачать только Astra 6.3 и Astra 6.3 Full с Workflow и Ревью](https://github.com/Kotpes537/dsh-ptc-presets/releases/latest/download/DSH-Astra-6.3.zip)
+- [Контрольные суммы SHA-256](https://github.com/Kotpes537/dsh-ptc-presets/releases/latest/download/SHA256SUMS.txt)
+
+Передайте выбранный ZIP и [инструкцию](INSTALL-FOR-AI.md) помощнику. Для ручной установки распакуйте ZIP и запустите из папки архива `.\Install-DSH-PTC.ps1` при закрытом DSH. [Research Manager](addons/research-manager/INSTALL-FOR-AI.md) устанавливается отдельно. После успешных проверок обновлений в main GitHub Actions публикует новую сборку по тем же ссылкам.
+
+## Самостоятельная сборка на Windows
 
 [Задание для ИИ. Установить все пресеты, 10 связок и Research Manager](INSTALL-FOR-AI.md)
 
