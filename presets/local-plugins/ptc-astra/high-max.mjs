@@ -1,3 +1,4 @@
+import { hint } from './smart-routing.mjs';
 import { delegationLimit, effectiveEffort, resolveEffort } from './delegation-policy.mjs?v=2';
 
 export const name = 'ptc-astra-high-max-subagents';
@@ -38,7 +39,7 @@ export function apply(ctx, { presetId } = {}) {
     if (limit === undefined) return '';
     const toolName = delegationTool(context);
     if (!toolName) return '';
-    return `Режим рассуждения главного агента: ${effort}. Модель: ${modelSelection.model ?? 'текущая модель DSH'}. Потолок активных субагентов в этой задаче: ${limit}. Делегируй только самостоятельные части работы или проверки. Если таких частей несколько, запускай их параллельно в пределах потолка. Используй доступный инструмент ${toolName}. ${HANDOFF}${effort === 'high' ? ` ${HIGH_REVIEW}` : ''}`;
+    return `Режим рассуждения главного агента: ${effort}. Модель: ${modelSelection.model ?? 'текущая модель DSH'}. Потолок активных субагентов в этой задаче: ${limit}. Делегируй только самостоятельные части работы или проверки. Если таких частей несколько, запускай их параллельно в пределах потолка. ${hint(agent, limit)} Используй доступный инструмент ${toolName}. ${HANDOFF}${effort === 'high' ? ` ${HIGH_REVIEW}` : ''}`;
   }
 
   ctx.systemPrompt.context({

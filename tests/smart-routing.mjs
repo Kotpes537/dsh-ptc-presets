@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import {apply} from '../presets/local-plugins/ptc-astra/delegation-budget.mjs';
+import {hint, plan} from '../presets/local-plugins/ptc-astra/smart-routing.mjs';
+const task = 'Оцени маржу, конверсию и границы вывода, не делегируй повторно.';
+assert.equal(plan(task,2).hint.match(/scope:/g).length,2);
+assert.equal(plan(task,4).hint.match(/scope:/g).length,3);
+assert.doesNotMatch(plan('Переведи фразу',4).hint,/scope:/);
+const handlers = {};
+const agent = {session:{header:{}},model:{current:()=>({model:'deepseek-flash',reasoningEffort:'high'})}};
+const ctx = {on:(k,v)=>handlers[k]=v, agentPresets:{composedPreset:()=> 'astra-6-3-full'},
+  subagents:{rootOf:()=>agent,listDescendants:async()=>[]}};
+apply(ctx);
+const start = (id,text=task,kind='user')=>handlers['agent/pre-step']({agent,messages:[{id,source:{kind},content:[{type:'text',text}]}]}, async()=>({kind:'enter'}));
+let count=0;
+const spawn = (prompt,name='subagent',next=async()=>({kind:'activation',name:'agent'+(++count)})) =>
+  handlers['tools/execute']({name,arguments:{prompt},agent,signal:new AbortController().signal},next);
+await start(1);
+assert.match(hint(agent,2),/scope:economics/);
+const a='[scope:economics] проверь скидку';
+const results=await Promise.allSettled([spawn(a),spawn(a,'subagent_fork')]);
+assert.equal(count,1);
+assert.match(results[1].reason.message,/Повтор/);
+await start(2,'готово','subagent');
+await assert.rejects(spawn('[scope:economics] пересчитай маржу'),/Повтор/);
+await assert.rejects(spawn('проверь скидку'),/Повтор/);
+await spawn('[scope:economics-b] проверь вторую группу');
+await start(3);
+await assert.rejects(spawn(a,'subagent',async()=>{throw Error('offline')}),/offline/);
+await spawn(a);
+await start(4,'Выполни без субагентов');
+await assert.rejects(spawn(a),/запретил/);
+await start(5);
+await spawn(a);
+assert.equal(count,4);
+console.log('Smart routing OK');

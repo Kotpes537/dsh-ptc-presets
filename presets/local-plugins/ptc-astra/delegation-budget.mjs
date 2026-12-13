@@ -1,3 +1,4 @@
+import { begin, dispatchOnce } from './smart-routing.mjs';
 import { delegationLimit, resolveEffort } from './delegation-policy.mjs?v=2';
 
 export const name = 'dsh-ptc-model-delegation-budget';
@@ -69,13 +70,23 @@ function managedPreset(preset) {
     || (preset?.startsWith('ptc-workflow-') && preset !== 'ptc-workflow-' + 'review');
 }
 
-export function apply(ctx) {
+export function apply(ctx, { headlessPreset } = {}) {
+  const presetOf = root => headlessPreset ?? ctx.agentPresets.composedPreset(root.ctx);
+  ctx.on('agent/pre-step', async ({ agent, messages }, next) => {
+    const decision = await next();
+    if (decision.kind !== 'reject' && agent && !agent.session?.header?.delegationDepth
+        && messages?.some(m => m.source?.kind === 'user') && managedPreset(presetOf(agent))) {
+      begin(agent, messages);
+    }
+    return decision;
+  });
+
   const admissions = new WeakMap();
 
   ctx.on('tools/execute', async (exec, next) => {
     if (!exec.agent || !delegation.has(exec.name)) return next();
     const root = ctx.subagents.rootOf(exec.agent);
-    const preset = ctx.agentPresets.composedPreset(root.ctx);
+    const preset = presetOf(root);
     if (!managedPreset(preset)) return next();
 
     // Serialize admission, not subagent work. Native spawn returns after the
@@ -100,7 +111,7 @@ export function apply(ctx) {
         throw new Error(`Потолок делегирования для ${selection.model} в режиме ${effort}: ${limit} активных субагентов. Дождись завершения одной из текущих задач или продолжи работу имеющимися агентами.`);
       }
       exec.signal.throwIfAborted();
-      return next();
+      return exec.name === 'send_message' ? next() : dispatchOnce(root, exec.arguments, next);
     });
     admissions.set(root, call.then(() => undefined, () => undefined));
     return call;

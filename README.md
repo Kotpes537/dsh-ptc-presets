@@ -1,3 +1,11 @@
+# DSH Toolkit имени Неткача для Windows
+
+[Скачать EXE](https://raw.githubusercontent.com/Kotpes537/dsh-ptc-presets/netkach-windows-v1/DSH-Netkach-Toolkit.exe) · [Инструкция](toolkit/README-RU.md) · [Отчёт о проверке](toolkit/REPORT-RU.md)
+
+Для DSH Desktop 0.2.2-rc.5. Русское окно, 56 пресетов, 10 команд, Research Manager, делегирование High/Max и откат. Настройка Mnemon 0.5.52 включается отдельно с подтверждением фоновых расходов.
+
+SHA-256 EXE `9ffb47be5a21ed4f24827d388546539977a75863e1dfd0dff6c842ee345264f1`.
+
 # DSH PTC Presets
 
 56 пресетов для DeepSeek Harness Desktop. В комплекте адаптированные инструкции, архивные варианты Full, правила делегирования и навыки для продолжения длинных задач и проверки результата. Модель, провайдер и режим рассуждения выбираются отдельно в DSH.
