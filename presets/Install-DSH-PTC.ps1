@@ -118,10 +118,12 @@ if ($existingBlock.Success) {
         throw 'PTC is already declared in the target profile. Review the existing block before merging.'
     }
     $base = $original
-    if ($base.Trim() -eq '[]') {
-        $base = ''
-    }
     $body = $base -replace '(?m)^#[^\r\n]*\r?\n', ''
+    # DSH 0.3 ships a commented empty sequence as its default user layer.
+    if ($body.Trim() -eq '[]') {
+        $base = ''
+        $body = ''
+    }
     if ($body.Trim() -and ($body.TrimStart() -notmatch '^-\s' -or $body -match '(?m)^(?:---|\.\.\.)\s*$')) {
         throw 'The target patch is not a single YAML block sequence. Merge the PTC patch manually.'
     }

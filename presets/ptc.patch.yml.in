@@ -124,12 +124,12 @@
             config:
               fetch: true
               searchTimeoutMs: 60000
-          - id: tool-executor-ptc
-            name: '@deepseek-ai/dsh-tool-executor-ptc'
+          - id: tool-registry-ptc
+            name: '@deepseek-ai/dsh-tool-registry-ptc'
           - id: present
             name: '@deepseek-ai/dsh-tool-present'
-          - id: tool-office
-            name: '@deepseek-ai/dsh-tool-office'
+          - id: tool-document
+            name: '@deepseek-ai/dsh-tool-document'
           - id: tool-plugin-manager
             name: '@deepseek-ai/dsh-plugin-manager/tools'
             disabled: true
@@ -301,14 +301,14 @@
               fetch: true
               searchTimeoutMs: 60000
           - &wf_tool_executor_ptc
-            id: tool-executor-ptc
-            name: '@deepseek-ai/dsh-tool-executor-ptc'
+            id: tool-registry-ptc
+            name: '@deepseek-ai/dsh-tool-registry-ptc'
           - &wf_present
             id: present
             name: '@deepseek-ai/dsh-tool-present'
           - &wf_tool_office
-            id: tool-office
-            name: '@deepseek-ai/dsh-tool-office'
+            id: tool-document
+            name: '@deepseek-ai/dsh-tool-document'
           - &wf_tool_plugin_manager
             id: tool-plugin-manager
             name: '@deepseek-ai/dsh-plugin-manager/tools'
@@ -595,8 +595,8 @@
             name: '@deepseek-ai/dsh-tool-fs-search'
             config:
               sampleOverCapGlobResults: false
-          - id: tool-executor-ptc
-            name: '@deepseek-ai/dsh-tool-executor-ptc'
+          - id: tool-registry-ptc
+            name: '@deepseek-ai/dsh-tool-registry-ptc'
           - id: workflow-review-boundary
             name: "__DSH_PROFILE_URI__/local-plugins/ptc-workflow/reviewer.mjs"
 

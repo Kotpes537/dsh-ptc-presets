@@ -21,6 +21,7 @@ TEAM_SLOT = "                  allowedAgentPresets: [ review ]"
 REVIEW_PRESET = "review"
 REPOSITORY = "asgeirtj/system_prompts_leaks"
 UPSTREAM = f"https://github.com/{REPOSITORY}"
+DSH_VERSION = "0.3.0-rc.3"
 SHA = re.compile(r"[a-f0-9]{40}")
 ASSET_PATH = re.compile(r"local-plugins/ptc-(astra|workflow)/[a-zA-Z0-9_./-]+\.(md|mjs)")
 
@@ -192,7 +193,7 @@ def build(output, repo, selected_teams=(), selected_presets=(), only=False):
         files[item["target"]] = reconstruct(cached_sources[key], item)
     files["manifest.json"] = encode_json({
         "schemaVersion": 1,
-        "dshVersion": "0.2.2-rc.5",
+        "dshVersion": DSH_VERSION,
         "sourceRevision": lock["reviewed_commit"],
         "presets": catalog,
         "selectedPresets": selection,
