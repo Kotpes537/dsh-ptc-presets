@@ -55,8 +55,9 @@ class PresetTests(unittest.TestCase):
 
     def test_configuration_catalog_and_archive_references(self):
         lock, catalog = presets.spec()
-        self.assertEqual(len(catalog), 56)
+        self.assertEqual(len(catalog), 57)
         self.assertEqual(len(lock["prompts"]), 20)
+        self.assertIn({"id": "glm-5-4", "name": "GLM-5.4"}, catalog)
         self.assertFalse(any(item["id"].startswith("ptc-workflow-deepseek") for item in catalog))
         self.assertFalse(any(item["name"].startswith("PTC ") for item in catalog))
         declared_paths = {item["target"] for item in lock["prompts"]}
@@ -78,13 +79,21 @@ class PresetTests(unittest.TestCase):
             subprocess.run(["node", Path(__file__).with_name("astra-delegation.mjs"), plugins],
                            check=True, timeout=30)
 
+    def test_glm_54_uses_its_own_adapted_variant_without_a_full_source(self):
+        lock, catalog = presets.spec()
+        template = (presets.PRESETS / "ptc.patch.yml.in").read_text(encoding="utf-8")
+        block = template.split("    - id: preset-glm-5-4\n", 1)[1].split("\n    - id: ", 1)[0]
+        self.assertIn("config: { variant: glm-5-4 }", block)
+        self.assertEqual(presets.prompt_targets(template, {"glm-5-4"}, lock["prompts"]), [])
+        self.assertEqual(len({item["name"] for item in catalog}), 57)
+
     def test_astra_63_selective_sources(self):
         lock, catalog = presets.spec()
         template = (presets.PRESETS / "ptc.patch.yml.in").read_text(encoding="utf-8")
         self.assertEqual(presets.prompt_targets(template, {"astra-6-3"}, lock["prompts"]), [])
         full, = presets.prompt_targets(template, {"astra-6-3-full"}, lock["prompts"])
         self.assertEqual(full["path"], "OpenAI/Codex/gpt-6.3-astra.md")
-        self.assertEqual(full["lines"], [[1, 148]])
+        self.assertEqual(full["lines"], [[39, 186]])
         self.assertEqual({x["target"] for x in presets.prompt_targets(
             template, {item["id"] for item in catalog}, lock["prompts"]
         )}, {x["target"] for x in lock["prompts"]})

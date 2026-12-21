@@ -10,6 +10,46 @@ const { apply: adapted } = await load('ptc-workflow/index.mjs');
 const route = { provider: 'test', model: 'deepseek-v4-pro' };
 assert.equal(delegationLimit(route, 'max', 'astra-6-2-full'), 3);
 assert.equal(delegationLimit({ model: 'gpt-6.3-astra' }, 'max'), 4);
+{
+  const sections = [];
+  const ctx = {
+    systemPrompt: {
+      getSectionOrder: () => 0, getContextOrder: () => 0,
+      section: item => sections.push(item), context: () => {},
+    },
+    on: () => {},
+  };
+  adapted(ctx, { variant: 'glm-5-4' });
+  assert.equal(sections.length, 2);
+  assert.ok(sections[1].text.includes('checklist'));
+}
+{
+  const preset = 'glm-5-4';
+  const selection = { provider: 'test', model: 'deepseek-v4-pro', reasoningEffort: 'high' };
+  const agent = { session: { header: {} }, model: { current: () => selection } };
+  const signal = new AbortController().signal;
+  const children = [];
+  let admit;
+  budget({
+    llm: { resolveModelInfo: async () => ({ reasoning: { defaultEffort: 'max' } }) },
+    on: (event, handler) => { if (event === 'tools/execute') admit = handler; },
+    agentPresets: { composedPreset: () => preset },
+    subagents: { rootOf: () => agent, listDescendants: async () => children },
+  });
+  for (const [effort, limit] of [['high', 2], ['max', 3]]) {
+    selection.reasoningEffort = effort;
+    children.length = 0;
+    const calls = Array.from({ length: limit + 1 }, (_, i) =>
+      admit({ name: 'subagent', agent, signal }, async () => {
+        await Promise.resolve();
+        children.push({ activity: 'running' });
+      }));
+    const results = await Promise.allSettled(calls);
+    assert.equal(children.length, limit);
+    assert.ok(results.slice(0, limit).every(item => item.status === 'fulfilled'));
+    assert.match(results[limit].reason.message, new RegExp(limit + ' активных субагентов'));
+  }
+}
 
 for (const preset of ['astra-6-3', 'astra-6-3-full']) {
   let render, admit, assemble;

@@ -1487,6 +1487,42 @@
           - id: workflow-instructions
             name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/index.mjs?v=4'
             config: { variant: glm }
+    - id: preset-glm-5-4
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: glm-5-4
+        name: "GLM-5.4"
+        description: "Адаптированный PTC для GLM-5.4. Модель и провайдер
+          выбираются отдельно."
+        order: 2.356
+        plugins:
+          - *wf_persona
+          - *wf_agent_instructions
+          - *wf_time_context
+          - *wf_tool_bash
+          - *wf_tool_pwsh
+          - *wf_tool_fs
+          - *wf_tool_fs_search
+          - *wf_tool_jobs
+          - *wf_tool_schedule
+          - *wf_skill_filesystem
+          - *wf_tool_skill
+          - *wf_command_goal
+          - *wf_tool_goal
+          - *wf_planning
+          - *wf_compaction
+          - *wf_delegation
+          - *wf_tool_ask_user
+          - *wf_tool_todo
+          - *wf_tool_web
+          - *wf_tool_executor_ptc
+          - *wf_present
+          - *wf_tool_office
+          - *wf_tool_plugin_manager
+          - *wf_tool_plugin_market
+          - id: workflow-instructions
+            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/index.mjs?v=4'
+            config: { variant: glm-5-4 }
     - id: preset-kimi-k3
       name: '@deepseek-ai/dsh-agent-preset'
       config:

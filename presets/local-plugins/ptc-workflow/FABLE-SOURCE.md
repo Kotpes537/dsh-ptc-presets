@@ -1,7 +1,7 @@
 # Claude Fable 5.2 Full
 
-[Archived Claude Code Fable 5.2 capture](https://github.com/asgeirtj/system_prompts_leaks/blob/0aa4be305d75f23db32977ee255dbd430c27e2e6/Anthropic/claude-code/claude-code-fable-5.2.md).
+[Archived Claude Code Fable 5.2 capture](https://github.com/asgeirtj/system_prompts_leaks/blob/458e7ece122c924e38b5066abe90cf78eb37a348/Anthropic/claude-code/claude-code-fable-5.2.md).
 
-`fable-5.2-system.md` preserves source lines 15–87, 93–153, and 254–358 byte for byte. SHA-256: `133b7acf3e6fdaee89312dc818dfbf4e08a3dcf08dbb744f7230d9e6fe44698a`. The original Markdown source has SHA-256 `014cdb10dc451f5c847f7e504f962ba45fbf340aea70453579984dcc2d3839b8`.
+`fable-5.2-system.md` preserves source lines 15–85, 91–92, 94–151, and 260–363 byte for byte. SHA-256: `6d11db84ed7c044e5d2679aa7f9736ed5da8590e92ebc752ff841c87b919de0c`. The original Markdown source has SHA-256 `69f39002f2dc5d397447f0e4f495c9237a9c7238a41fc2e5d89bb1b3b84af5a8`.
 
-The range selection keeps the reusable system instructions and their guidance about agents, MCP and skills. The archive's effort table, captured session guidance, injected user/project/session data, date and tool catalog are outside those ranges. DSH supplies the actual context and tools. The separate `fable-full.mjs` compatibility section and shared High/Max add-on apply at runtime. The existing desktop default and adapted Claude preset are retained.
+The range selection keeps the reusable system instructions and their guidance about agents, MCP and skills. Line 93, which contains another user's private memory path, is excluded. The archive's effort table, captured session guidance, injected user/project/session data, date and tool catalog are outside those ranges. The auto-mode rules that now precede the date are included. DSH supplies the actual context and tools. The separate `fable-full.mjs` compatibility section and shared High/Max add-on apply at runtime. The existing desktop default and adapted Claude preset are retained.

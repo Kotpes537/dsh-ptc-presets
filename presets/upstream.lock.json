@@ -1,11 +1,11 @@
 {
   "repository": "asgeirtj/system_prompts_leaks",
   "branch": "main",
-  "reviewed_commit": "dc6d947062e54edc7f6859d51c61183ba31a0f85",
+  "reviewed_commit": "458e7ece122c924e38b5066abe90cf78eb37a348",
   "prompts": [
     {
       "target": "local-plugins/ptc-workflow/full-prompts/claude-opus-5-5.md",
-      "revision": "dc6d947062e54edc7f6859d51c61183ba31a0f85",
+      "revision": "458e7ece122c924e38b5066abe90cf78eb37a348",
       "path": "Anthropic/claude-code/claude-code-opus-5.5.md",
       "lines": [
         [
@@ -21,16 +21,16 @@
           127
         ],
         [
-          230,
-          325
+          236,
+          341
         ]
       ],
       "separator": "",
-      "sha256": "7340bb06d32844394306097a48f375687af527da66d7b9521303a89e1cc184e7"
+      "sha256": "313defcd08dee80abbad83f11ae3bb853ee4f42087c8a1ea993ccee36427df21"
     },
     {
       "target": "local-plugins/ptc-workflow/full-prompts/claude-sonnet-5-5.md",
-      "revision": "dc6d947062e54edc7f6859d51c61183ba31a0f85",
+      "revision": "458e7ece122c924e38b5066abe90cf78eb37a348",
       "path": "Anthropic/claude-code/claude-code-sonnet-5.5.md",
       "lines": [
         [
@@ -46,21 +46,21 @@
           123
         ],
         [
-          226,
-          317
+          232,
+          335
         ]
       ],
       "separator": "",
-      "sha256": "74c29a8f19b549c0ce4efa1e5eb34c4bcf774e5d776d600699bfca89b0fe3173"
+      "sha256": "70046dae380481e1dea4b54ad76c414dfca205904d8a11c4456cb5e4aa88084d"
     },
     {
       "target": "local-plugins/ptc-workflow/full-prompts/openai-astra-6-3.md",
-      "revision": "f9540366a09c2375270a614cdd7b25b9c79ee252",
+      "revision": "458e7ece122c924e38b5066abe90cf78eb37a348",
       "path": "OpenAI/Codex/gpt-6.3-astra.md",
       "lines": [
         [
-          1,
-          148
+          39,
+          186
         ]
       ],
       "separator": "\n",
@@ -68,12 +68,12 @@
     },
     {
       "target": "local-plugins/ptc-workflow/full-prompts/openai-astra-6-2.md",
-      "revision": "0aa4be305d75f23db32977ee255dbd430c27e2e6",
+      "revision": "458e7ece122c924e38b5066abe90cf78eb37a348",
       "path": "OpenAI/Codex/gpt-6.2-astra.md",
       "lines": [
         [
-          1,
-          201
+          28,
+          228
         ]
       ],
       "separator": "\n",
@@ -81,12 +81,12 @@
     },
     {
       "target": "local-plugins/ptc-workflow/full-prompts/openai-sol-6-2.md",
-      "revision": "0aa4be305d75f23db32977ee255dbd430c27e2e6",
+      "revision": "458e7ece122c924e38b5066abe90cf78eb37a348",
       "path": "OpenAI/Codex/gpt-6.2-sol.md",
       "lines": [
         [
-          1,
-          201
+          28,
+          228
         ]
       ],
       "separator": "\n",
@@ -94,8 +94,8 @@
     },
     {
       "target": "local-plugins/ptc-workflow/full-prompts/glm-5-3.md",
-      "revision": "0aa4be305d75f23db32977ee255dbd430c27e2e6",
-      "path": "GLM/zcode-desktop.md",
+      "revision": "458e7ece122c924e38b5066abe90cf78eb37a348",
+      "path": "GLM/zcode-desktop/zcode-desktop.md",
       "lines": [
         [
           3,
@@ -158,7 +158,7 @@
     },
     {
       "target": "local-plugins/ptc-workflow/full-prompts/claude-haiku-5-5.md",
-      "revision": "dc6d947062e54edc7f6859d51c61183ba31a0f85",
+      "revision": "458e7ece122c924e38b5066abe90cf78eb37a348",
       "path": "Anthropic/claude-code/claude-code-haiku-5.5.md",
       "lines": [
         [
@@ -174,16 +174,16 @@
           125
         ],
         [
-          228,
-          239
+          234,
+          245
         ]
       ],
       "separator": "\n",
-      "sha256": "e4c95810faa444079f243f60ef863a2ca35efe1e45610aed6cadcd8a793fa90b"
+      "sha256": "b2eb99282f57ba76871e5fcf46f37f5a8c449c6451ce33fe701ca83e6114c8ca"
     },
     {
       "target": "local-plugins/ptc-workflow/full-prompts/claude-fable-5-1.md",
-      "revision": "dc6d947062e54edc7f6859d51c61183ba31a0f85",
+      "revision": "458e7ece122c924e38b5066abe90cf78eb37a348",
       "path": "Anthropic/claude-code/claude-code-fable-5.1.md",
       "lines": [
         [
@@ -199,16 +199,16 @@
           161
         ],
         [
-          264,
-          275
+          270,
+          281
         ]
       ],
       "separator": "\n",
-      "sha256": "007703d1d717e659a88c7e6398476608a8e3d5d15f959ccabd680e103b433121"
+      "sha256": "531856cf05f1541bd309fca05c3c3e0b63a48b2442b5bd7f4f7620838cb516e0"
     },
     {
       "target": "local-plugins/ptc-workflow/full-prompts/claude-opus-5.md",
-      "revision": "dc6d947062e54edc7f6859d51c61183ba31a0f85",
+      "revision": "458e7ece122c924e38b5066abe90cf78eb37a348",
       "path": "Anthropic/claude-code/claude-code-opus-5.md",
       "lines": [
         [
@@ -224,16 +224,16 @@
           141
         ],
         [
-          244,
-          255
+          250,
+          261
         ]
       ],
       "separator": "\n",
-      "sha256": "4fbc709d8177408452cc603be92c7a71dd446882cfc68cf908862fb033f96860"
+      "sha256": "8c416e5968ad1087f623fea847cff3efa75d4e178e3d08de87b0acfd8359b9e5"
     },
     {
       "target": "local-plugins/ptc-workflow/full-prompts/claude-opus-4-8.md",
-      "revision": "dc6d947062e54edc7f6859d51c61183ba31a0f85",
+      "revision": "458e7ece122c924e38b5066abe90cf78eb37a348",
       "path": "Anthropic/claude-code/claude-code-opus-4.8.md",
       "lines": [
         [
@@ -249,16 +249,16 @@
           127
         ],
         [
-          230,
-          241
+          236,
+          247
         ]
       ],
       "separator": "\n",
-      "sha256": "164a94aece81c55ef07234eedbe729ea6af96c40dae9e9bf2c114f21c2830649"
+      "sha256": "7bbb5d0a82a4c8044e0d7e72b76b46ae004537bacc3195b8a62698d6b339c277"
     },
     {
       "target": "local-plugins/ptc-workflow/full-prompts/claude-sonnet-5.md",
-      "revision": "dc6d947062e54edc7f6859d51c61183ba31a0f85",
+      "revision": "458e7ece122c924e38b5066abe90cf78eb37a348",
       "path": "Anthropic/claude-code/claude-code-sonnet-5.md",
       "lines": [
         [
@@ -278,12 +278,12 @@
           293
         ],
         [
-          404,
-          415
+          410,
+          421
         ]
       ],
       "separator": "\n",
-      "sha256": "170d97deb34136783e7b5440b2c4e735a93a4902b88165ee6ef2aaa6c28f63ff"
+      "sha256": "79b1fb663652f933da21adb9dd3902f4da92840e721983b7f70880d9b767dee7"
     },
     {
       "target": "local-plugins/ptc-workflow/full-prompts/grok-4-7.md",
@@ -359,7 +359,7 @@
     },
     {
       "target": "local-plugins/ptc-workflow/fable-5.2-system.md",
-      "revision": "dc6d947062e54edc7f6859d51c61183ba31a0f85",
+      "revision": "458e7ece122c924e38b5066abe90cf78eb37a348",
       "path": "Anthropic/claude-code/claude-code-fable-5.2.md",
       "lines": [
         [
@@ -368,24 +368,28 @@
         ],
         [
           91,
+          92
+        ],
+        [
+          94,
           151
         ],
         [
-          254,
-          345
+          260,
+          363
         ]
       ],
       "separator": "",
-      "sha256": "13df759d421237886e21ceaab837e81b2af74b0f60f503c8dd076f3c3a0892f9"
+      "sha256": "6d11db84ed7c044e5d2679aa7f9736ed5da8590e92ebc752ff841c87b919de0c"
     },
     {
       "target": "local-plugins/ptc-astra/astra-6.2.md",
-      "revision": "0aa4be305d75f23db32977ee255dbd430c27e2e6",
+      "revision": "458e7ece122c924e38b5066abe90cf78eb37a348",
       "path": "OpenAI/Codex/gpt-6.2-astra.md",
       "lines": [
         [
-          1,
-          201
+          28,
+          228
         ]
       ],
       "separator": "\n",

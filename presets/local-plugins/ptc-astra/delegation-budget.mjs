@@ -38,6 +38,7 @@ const managedPresets = new Set([
   'astra-6-2',
   'sol-6-2',
   'glm-5-3',
+  'glm-5-4',
   'kimi-k3',
   'gemini-4-argon',
   'qwen-4-0-max',
