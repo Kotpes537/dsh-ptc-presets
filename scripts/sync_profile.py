@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 from pathlib import Path, PurePosixPath
+import re
 import subprocess
 import sys
 import time
@@ -32,6 +33,7 @@ MODULE_ID = "ptc-model-delegation-budget"
 LOCAL_OVERRIDES = frozenset({
     "local-plugins/ptc-astra/astra-6.2.md",
     "local-plugins/ptc-astra/delegation-budget.mjs",
+    "local-plugins/ptc-astra/delegation-policy.mjs",
     "local-plugins/ptc-astra/high-max.mjs",
     "local-plugins/ptc-astra/smart-routing.mjs",
 })
@@ -105,13 +107,39 @@ def _node_end(text, node):
 
 
 def _managed_category(wrapper_ids, allowed):
-    if not wrapper_ids or any(value not in allowed for value in wrapper_ids):
+    if not wrapper_ids:
         return None
-    if wrapper_ids == {"preset-astra"}:
-        return "astra"
     if wrapper_ids == {MODULE_ID}:
         return "module"
-    return "rest"
+    # A preset group may contain local presets unknown to the archive. Such a
+    # group is still managed, and its unknown preset entries are carried over
+    # when the archive entries are replaced.
+    if not all(value.startswith("preset-") for value in wrapper_ids):
+        return None
+    known = wrapper_ids & allowed
+    if known == {"preset-astra"}:
+        return "astra"
+    if known:
+        return "rest"
+    return None
+
+
+def _entry_text(text, child, next_child, block_end):
+    """Return one insert-list entry verbatim, without surrounding separators."""
+    start = text.rfind("\n", 0, child.start_mark.index) + 1
+    if next_child is not None:
+        end = text.rfind("\n", 0, next_child.start_mark.index) + 1
+    else:
+        end = block_end
+    lines = text[start:end].rstrip().splitlines()
+    while lines:
+        last = lines[-1]
+        indent = len(last) - len(last.lstrip(" "))
+        if not last.strip() or (last.lstrip().startswith("#") and indent <= 4):
+            lines.pop()
+            continue
+        break
+    return "\n".join(lines).rstrip()
 
 
 def _managed_blocks(text, catalog):
@@ -122,6 +150,7 @@ def _managed_blocks(text, catalog):
         raise ValueError("Патч профиля должен быть YAML-последовательностью верхнего уровня.")
     result = {}
     installed = set()
+    local_presets = {}
     for node in root.value:
         inserted = _mapping_value(node, "insert")
         if not isinstance(inserted, yaml.SequenceNode):
@@ -138,14 +167,105 @@ def _managed_blocks(text, catalog):
         if category in result:
             raise ValueError(f"В профиле несколько групп управляемых пресетов ({category}).")
         start = _node_start(text, node)
-        raw = text[start:_node_end(text, node)]
+        block_end = _node_end(text, node)
+        raw = text[start:block_end]
         # Make sure the whole insert list is covered, including nested plugins.
         reparsed = yaml.compose(raw)
         if not isinstance(reparsed, yaml.SequenceNode) or len(reparsed.value) != 1:
             raise ValueError("Не удалось выделить вставленный блок пресетов.")
         result[category] = raw
-        installed.update(value.removeprefix("preset-") for value in wrapper_ids if value.startswith("preset-"))
-    return result, installed
+        children = inserted.value
+        for index, (child, wrapper_id) in enumerate(zip(children, wrapper_ids)):
+            if wrapper_id.startswith("preset-") and wrapper_id not in allowed:
+                next_child = children[index + 1] if index + 1 < len(children) else None
+                local_presets.setdefault(category, []).append(
+                    (wrapper_id, _entry_text(text, child, next_child, block_end))
+                )
+            elif wrapper_id.startswith("preset-"):
+                installed.add(wrapper_id.removeprefix("preset-"))
+    return result, installed, local_presets
+
+
+def _append_local_presets(raw_block, entries):
+    """Append preserved local preset entries to a rendered managed block."""
+    if not entries:
+        return raw_block
+    lines = raw_block.splitlines(keepends=True)
+    tail_start = len(lines)
+    while tail_start > 0:
+        line = lines[tail_start - 1]
+        indent = len(line) - len(line.lstrip(" "))
+        if not line.strip() or (line.lstrip().startswith("#") and indent <= 4):
+            tail_start -= 1
+            continue
+        break
+    head = "".join(lines[:tail_start]).rstrip("\n")
+    tail = "".join(lines[tail_start:]).rstrip("\n")
+    combined = head + "\n" + "\n".join(entries)
+    if tail:
+        combined += "\n" + tail
+    return combined
+
+
+def _preserve_local_access(original, payload, catalog):
+    """Let each archive block refer to local presets that the same block allowed before."""
+    old_blocks, _, local_presets = _managed_blocks(original, catalog)
+    local_ids = []
+    for entries in local_presets.values():
+        for wrapper_id, _ in entries:
+            value = wrapper_id.removeprefix("preset-")
+            if value not in local_ids:
+                local_ids.append(value)
+    if not local_ids:
+        return payload
+    new_blocks, _, _ = _managed_blocks(payload, catalog)
+    loader = update_prompts_yaml_loader()
+    pattern = re.compile(
+        r"(?m)^(?P<prefix> *allowedAgentPresets:[ \t]*\[)(?P<body>[^\]\n]*)(\][ \t]*)$"
+    )
+
+    def collect_allowed(node, found):
+        if isinstance(node, dict):
+            for key, value in node.items():
+                if key == "allowedAgentPresets" and isinstance(value, list):
+                    found.update(item for item in value if item in local_ids)
+                collect_allowed(value, found)
+        elif isinstance(node, list):
+            for value in node:
+                collect_allowed(value, found)
+
+    replacements = []
+    for category, old_raw in old_blocks.items():
+        if category not in new_blocks:
+            continue
+        allowed_before = set()
+        collect_allowed(yaml.load(old_raw, Loader=loader), allowed_before)
+        helpers = [value for value in local_ids if value in allowed_before]
+        if not helpers:
+            continue
+        new_raw = new_blocks[category]
+        occurrences = 0
+
+        def add(match):
+            nonlocal occurrences
+            occurrences += 1
+            existing = [item.strip() for item in match.group("body").split(",") if item.strip()]
+            merged = [value for value in helpers if value not in existing] + existing
+            return match.group("prefix") + " " + ", ".join(merged) + " ]"
+
+        adjusted = pattern.sub(add, new_raw)
+        key_count = len(re.findall(r"(?m)^ *allowedAgentPresets:", new_raw))
+        if not occurrences or occurrences != key_count:
+            raise ValueError("Не удалось сохранить локальные пресеты в списках allowedAgentPresets.")
+        if adjusted == new_raw:
+            continue
+        start = payload.find(new_raw)
+        if start < 0 or payload.find(new_raw, start + 1) >= 0:
+            raise ValueError("Не удалось однозначно выделить блок пресетов для локальных допусков.")
+        replacements.append((start, start + len(new_raw), adjusted))
+    for start, end, text in sorted(replacements, reverse=True):
+        payload = payload[:start] + text + payload[end:]
+    return payload
 
 
 def _preset_map(document):
@@ -173,17 +293,30 @@ def render_template(template, profile):
 
 
 def _updated_patch(original, payload, catalog):
-    old_blocks, installed = _managed_blocks(original, catalog)
-    new_blocks, payload_ids = _managed_blocks(payload, catalog)
+    old_blocks, installed, local_presets = _managed_blocks(original, catalog)
+    new_blocks, payload_ids, _ = _managed_blocks(payload, catalog)
     if not old_blocks:
         raise ValueError("В профиле не найдены управляемые пресеты этого репозитория.")
     if set(old_blocks) != set(new_blocks):
         raise ValueError("Состав групп пресетов в архиве не совпадает с установленным профилем.")
-    if installed != payload_ids:
+    missing = installed - payload_ids
+    if missing:
         raise ValueError(
-            "Состав установленных модельных пресетов отличается от архива. "
-            "Собери архив с тем же составом или обнови профиль вручную."
+            "В архиве отсутствуют установленные модельные пресеты: "
+            + ", ".join(sorted(missing))
         )
+    for category, entries in local_presets.items():
+        if category in new_blocks:
+            new_blocks[category] = _append_local_presets(
+                new_blocks[category], [raw for _, raw in entries]
+            )
+            try:
+                yaml.compose(new_blocks[category])
+            except yaml.YAMLError as error:
+                raise ValueError(
+                    "Локальные пресеты несовместимы с новой версией шаблона: "
+                    f"{category}: {error}"
+                ) from error
     updated = original
     # Replace only the three managed top-level insert nodes. Personal settings,
     # Mnemon, Research Manager, Media Manager and local plugins stay where they are.
@@ -200,7 +333,7 @@ def _updated_patch(original, payload, catalog):
             replacements.append((_node_start(original, node), _node_end(original, node), new_blocks[category]))
     for start, end, new_text in sorted(replacements, reverse=True):
         updated = updated[:start] + new_text + updated[end:]
-    return updated, sorted(installed)
+    return updated, sorted(payload_ids)
 
 
 def _validate_patch(before, after, payload):
@@ -211,11 +344,14 @@ def _validate_patch(before, after, payload):
     if not isinstance(new_doc, list) or new_doc is None:
         raise ValueError("Обновлённый патч не является списком верхнего уровня.")
     old_map, new_map, expected_map = _preset_map(old_doc), _preset_map(new_doc), _preset_map(expected_doc)
-    if set(old_map) != set(new_map):
+    if set(new_map) != set(old_map) | set(expected_map):
         raise ValueError("Набор идентификаторов пресетов изменился во время точечной замены.")
     for key, value in expected_map.items():
         if new_map.get(key) != value:
             raise ValueError(f"Пресет {key} не совпал с эталоном архива.")
+    for key, value in old_map.items():
+        if key not in expected_map and new_map.get(key) != value:
+            raise ValueError(f"Локальный пресет изменился при обновлении: {key}")
     if _unmanaged_raw(before, expected_map) != _unmanaged_raw(after, expected_map):
         raise ValueError("Личные и служебные настройки вне управляемых пресетов изменились. Операция остановлена.")
     return new_map
@@ -228,7 +364,9 @@ def _unmanaged_raw(text, expected_map):
         inserted = _mapping_value(node, "insert")
         if isinstance(inserted, yaml.SequenceNode):
             ids = {_mapping_value(child, "id").value for child in inserted.value}
-            if ids == {MODULE_ID} or (ids and all(value in expected_map for value in ids)):
+            known = set(expected_map)
+            preset_group = ids and all(value.startswith("preset-") for value in ids) and ids & known
+            if ids == {MODULE_ID} or preset_group:
                 continue
         result.append(text[_node_start(text, node):_node_end(text, node)])
     return result
@@ -279,7 +417,7 @@ def analyze(profile, archive, repo_root=None):
     original = patch_bytes.decode("utf-8-sig").replace("\r\n", "\n")
     manifest, template, files = load_archive(archive)
     catalog = [item["id"] for item in manifest["presets"]]
-    payload = render_template(template, profile)
+    payload = _preserve_local_access(original, render_template(template, profile), catalog)
     updated, installed = _updated_patch(original, payload, catalog)
     _validate_patch(original, updated, payload)
     current_map, expected_map = _parsed_preset_maps(original, payload)

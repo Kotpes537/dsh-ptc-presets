@@ -635,7 +635,7 @@
           - *wf_tool_plugin_manager
           - *wf_tool_plugin_market
           - id: workflow-instructions
-            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/full-prompts/index.mjs?v=3'
+            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/full-prompts/index.mjs?v=4'
             config: { source: claude-opus-5-5 }
     - id: preset-sonnet-5-5-full
       name: '@deepseek-ai/dsh-agent-preset'
@@ -671,8 +671,80 @@
           - *wf_tool_plugin_manager
           - *wf_tool_plugin_market
           - id: workflow-instructions
-            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/full-prompts/index.mjs?v=3'
+            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/full-prompts/index.mjs?v=4'
             config: { source: claude-sonnet-5-5 }
+    - id: preset-opus-5-6-full
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: opus-5-6-full
+        name: "Claude Opus 5.6 Full"
+        description: "Полный системный текст из Claude Code CLI и правила совместимости
+          DSH."
+        order: 2.281
+        plugins:
+          - *wf_persona
+          - *wf_agent_instructions
+          - *wf_time_context
+          - *wf_tool_bash
+          - *wf_tool_pwsh
+          - *wf_tool_fs
+          - *wf_tool_fs_search
+          - *wf_tool_jobs
+          - *wf_tool_schedule
+          - *wf_skill_filesystem
+          - *wf_tool_skill
+          - *wf_command_goal
+          - *wf_tool_goal
+          - *wf_planning
+          - *wf_compaction
+          - *wf_delegation
+          - *wf_tool_ask_user
+          - *wf_tool_todo
+          - *wf_tool_web
+          - *wf_tool_executor_ptc
+          - *wf_present
+          - *wf_tool_office
+          - *wf_tool_plugin_manager
+          - *wf_tool_plugin_market
+          - id: workflow-instructions
+            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/full-prompts/index.mjs?v=4'
+            config: { source: claude-opus-5-6 }
+    - id: preset-sonnet-5-6-full
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: sonnet-5-6-full
+        name: "Claude Sonnet 5.6 Full"
+        description: "Полный системный текст из Claude Code CLI и правила совместимости
+          DSH."
+        order: 2.282
+        plugins:
+          - *wf_persona
+          - *wf_agent_instructions
+          - *wf_time_context
+          - *wf_tool_bash
+          - *wf_tool_pwsh
+          - *wf_tool_fs
+          - *wf_tool_fs_search
+          - *wf_tool_jobs
+          - *wf_tool_schedule
+          - *wf_skill_filesystem
+          - *wf_tool_skill
+          - *wf_command_goal
+          - *wf_tool_goal
+          - *wf_planning
+          - *wf_compaction
+          - *wf_delegation
+          - *wf_tool_ask_user
+          - *wf_tool_todo
+          - *wf_tool_web
+          - *wf_tool_executor_ptc
+          - *wf_present
+          - *wf_tool_office
+          - *wf_tool_plugin_manager
+          - *wf_tool_plugin_market
+          - id: workflow-instructions
+            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/full-prompts/index.mjs?v=4'
+            config: { source: claude-sonnet-5-6 }
     - id: preset-astra-6-3-full
       name: '@deepseek-ai/dsh-agent-preset'
       config:
@@ -706,7 +778,7 @@
           - *wf_tool_plugin_manager
           - *wf_tool_plugin_market
           - id: workflow-instructions
-            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/full-prompts/index.mjs?v=3'
+            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/full-prompts/index.mjs?v=4'
             config: { source: openai-astra-6-3 }
     - id: preset-astra-6-2-full
       name: '@deepseek-ai/dsh-agent-preset'
@@ -741,7 +813,7 @@
           - *wf_tool_plugin_manager
           - *wf_tool_plugin_market
           - id: workflow-instructions
-            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/full-prompts/index.mjs?v=3'
+            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/full-prompts/index.mjs?v=4'
             config: { source: openai-astra-6-2 }
     - id: preset-sol-6-2-full
       name: '@deepseek-ai/dsh-agent-preset'
@@ -776,7 +848,7 @@
           - *wf_tool_plugin_manager
           - *wf_tool_plugin_market
           - id: workflow-instructions
-            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/full-prompts/index.mjs?v=3'
+            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/full-prompts/index.mjs?v=4'
             config: { source: openai-sol-6-2 }
     - id: preset-glm-5-3-full
       name: '@deepseek-ai/dsh-agent-preset'
@@ -811,7 +883,7 @@
           - *wf_tool_plugin_manager
           - *wf_tool_plugin_market
           - id: workflow-instructions
-            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/full-prompts/index.mjs?v=3'
+            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/full-prompts/index.mjs?v=4'
             config: { source: glm-5-3 }
     - id: preset-kimi-k3-full
       name: '@deepseek-ai/dsh-agent-preset'
@@ -846,7 +918,7 @@
           - *wf_tool_plugin_manager
           - *wf_tool_plugin_market
           - id: workflow-instructions
-            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/full-prompts/index.mjs?v=3'
+            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/full-prompts/index.mjs?v=4'
             config: { source: kimi-k3 }
     - id: preset-gemini-4-argon-full
       name: '@deepseek-ai/dsh-agent-preset'
@@ -882,7 +954,7 @@
           - *wf_tool_plugin_manager
           - *wf_tool_plugin_market
           - id: workflow-instructions
-            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/full-prompts/index.mjs?v=3'
+            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/full-prompts/index.mjs?v=4'
             config: { source: google-gemini-4-argon }
     - id: preset-qwen-4-0-max-full
       name: '@deepseek-ai/dsh-agent-preset'
@@ -917,7 +989,7 @@
           - *wf_tool_plugin_manager
           - *wf_tool_plugin_market
           - id: workflow-instructions
-            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/full-prompts/index.mjs?v=3'
+            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/full-prompts/index.mjs?v=4'
             config: { source: qwen-4-0-max }
     - id: preset-haiku-5-5-full
       name: '@deepseek-ai/dsh-agent-preset'
@@ -952,7 +1024,7 @@
           - *wf_tool_plugin_manager
           - *wf_tool_plugin_market
           - id: workflow-instructions
-            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/full-prompts/index.mjs?v=3'
+            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/full-prompts/index.mjs?v=4'
             config: { source: claude-haiku-5-5 }
     - id: preset-fable-5-1-full
       name: '@deepseek-ai/dsh-agent-preset'
@@ -987,7 +1059,7 @@
           - *wf_tool_plugin_manager
           - *wf_tool_plugin_market
           - id: workflow-instructions
-            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/full-prompts/index.mjs?v=3'
+            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/full-prompts/index.mjs?v=4'
             config: { source: claude-fable-5-1 }
     - id: preset-opus-5-full
       name: '@deepseek-ai/dsh-agent-preset'
@@ -1022,7 +1094,7 @@
           - *wf_tool_plugin_manager
           - *wf_tool_plugin_market
           - id: workflow-instructions
-            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/full-prompts/index.mjs?v=3'
+            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/full-prompts/index.mjs?v=4'
             config: { source: claude-opus-5 }
     - id: preset-opus-4-8-full
       name: '@deepseek-ai/dsh-agent-preset'
@@ -1057,7 +1129,7 @@
           - *wf_tool_plugin_manager
           - *wf_tool_plugin_market
           - id: workflow-instructions
-            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/full-prompts/index.mjs?v=3'
+            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/full-prompts/index.mjs?v=4'
             config: { source: claude-opus-4-8 }
     - id: preset-sonnet-5-full
       name: '@deepseek-ai/dsh-agent-preset'
@@ -1092,7 +1164,7 @@
           - *wf_tool_plugin_manager
           - *wf_tool_plugin_market
           - id: workflow-instructions
-            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/full-prompts/index.mjs?v=3'
+            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/full-prompts/index.mjs?v=4'
             config: { source: claude-sonnet-5 }
     - id: preset-grok-4-7-full
       name: '@deepseek-ai/dsh-agent-preset'
@@ -1127,7 +1199,7 @@
           - *wf_tool_plugin_manager
           - *wf_tool_plugin_market
           - id: workflow-instructions
-            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/full-prompts/index.mjs?v=3'
+            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/full-prompts/index.mjs?v=4'
             config: { source: grok-4-7 }
     - id: preset-muse-spark-1-3-full
       name: '@deepseek-ai/dsh-agent-preset'
@@ -1162,7 +1234,7 @@
           - *wf_tool_plugin_manager
           - *wf_tool_plugin_market
           - id: workflow-instructions
-            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/full-prompts/index.mjs?v=3'
+            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/full-prompts/index.mjs?v=4'
             config: { source: muse-spark-1-3 }
     - id: preset-minimax-m3-full
       name: '@deepseek-ai/dsh-agent-preset'
@@ -1197,7 +1269,7 @@
           - *wf_tool_plugin_manager
           - *wf_tool_plugin_market
           - id: workflow-instructions
-            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/full-prompts/index.mjs?v=3'
+            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/full-prompts/index.mjs?v=4'
             config: { source: minimax-m3 }
     - id: preset-antigravity-cli
       name: '@deepseek-ai/dsh-agent-preset'
@@ -1232,7 +1304,7 @@
           - *wf_tool_plugin_manager
           - *wf_tool_plugin_market
           - id: workflow-instructions
-            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/full-prompts/index.mjs?v=3'
+            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/full-prompts/index.mjs?v=4'
             config: { source: antigravity-cli }
     # END DSH PTC FULL MODEL VARIANTS
     # BEGIN DSH PTC MODEL PRESETS
@@ -1316,6 +1388,78 @@
         description: "Адаптированный PTC для Claude Sonnet 5.5. Модель и провайдер
           выбираются отдельно."
         order: 2.275
+        plugins:
+          - *wf_persona
+          - *wf_agent_instructions
+          - *wf_time_context
+          - *wf_tool_bash
+          - *wf_tool_pwsh
+          - *wf_tool_fs
+          - *wf_tool_fs_search
+          - *wf_tool_jobs
+          - *wf_tool_schedule
+          - *wf_skill_filesystem
+          - *wf_tool_skill
+          - *wf_command_goal
+          - *wf_tool_goal
+          - *wf_planning
+          - *wf_compaction
+          - *wf_delegation
+          - *wf_tool_ask_user
+          - *wf_tool_todo
+          - *wf_tool_web
+          - *wf_tool_executor_ptc
+          - *wf_present
+          - *wf_tool_office
+          - *wf_tool_plugin_manager
+          - *wf_tool_plugin_market
+          - id: workflow-instructions
+            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/index.mjs?v=4'
+            config: { variant: anthropic }
+    - id: preset-opus-5-6
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: opus-5-6
+        name: "Claude Opus 5.6"
+        description: "Адаптированный PTC для Claude Opus 5.6. Модель и провайдер
+          выбираются отдельно."
+        order: 2.285
+        plugins:
+          - *wf_persona
+          - *wf_agent_instructions
+          - *wf_time_context
+          - *wf_tool_bash
+          - *wf_tool_pwsh
+          - *wf_tool_fs
+          - *wf_tool_fs_search
+          - *wf_tool_jobs
+          - *wf_tool_schedule
+          - *wf_skill_filesystem
+          - *wf_tool_skill
+          - *wf_command_goal
+          - *wf_tool_goal
+          - *wf_planning
+          - *wf_compaction
+          - *wf_delegation
+          - *wf_tool_ask_user
+          - *wf_tool_todo
+          - *wf_tool_web
+          - *wf_tool_executor_ptc
+          - *wf_present
+          - *wf_tool_office
+          - *wf_tool_plugin_manager
+          - *wf_tool_plugin_market
+          - id: workflow-instructions
+            name: '__DSH_PROFILE_URI__/local-plugins/ptc-workflow/index.mjs?v=4'
+            config: { variant: anthropic }
+    - id: preset-sonnet-5-6
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: sonnet-5-6
+        name: "Claude Sonnet 5.6"
+        description: "Адаптированный PTC для Claude Sonnet 5.6. Модель и провайдер
+          выбираются отдельно."
+        order: 2.295
         plugins:
           - *wf_persona
           - *wf_agent_instructions

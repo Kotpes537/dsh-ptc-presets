@@ -27,6 +27,8 @@ def build_template(version, path_variant="old"):
         plugins:
           - id: tool-registry-ptc
             name: '@deepseek-ai/dsh-tool-registry-ptc'
+            config:
+              allowedAgentPresets: [ review ]
           - id: tool-document
             name: '@deepseek-ai/dsh-tool-document'
 
@@ -49,6 +51,7 @@ def build_template(version, path_variant="old"):
             config:
               watch: false
               customSkillDirs: ["__DSH_PROFILE_PATH__/local-plugins/ptc-workflow/skills"]
+              allowedAgentPresets: [ review ]
           - *shared-skill
           - id: workflow-instructions
             name: "__DSH_PROFILE_URI__/local-plugins/ptc-workflow/index.mjs?v=4"
@@ -74,7 +77,8 @@ def make_archive(path, template, assets, catalog=("astra", "general")):
 
 @unittest.skipUnless(HAS_YAML, "PyYAML is required for profile sync tests")
 class SyncProfileTests(unittest.TestCase):
-    def make_case(self, root, *, tamper_shared=False, tamper_local=False, assets_extra=None, template_version="2"):
+    def make_case(self, root, *, tamper_shared=False, tamper_local=False, assets_extra=None,
+                  template_version="2", local_presets=False, split_helpers=False, extra_preset=False, rename_anchor=False):
         profile = root / "profiles" / "test profile"
         astra = profile / "local-plugins" / "ptc-astra"
         workflow = profile / "local-plugins" / "ptc-workflow"
@@ -97,6 +101,49 @@ class SyncProfileTests(unittest.TestCase):
 
         old_template = build_template("1", "Old")
         old_rendered = sync_profile.render_template(old_template, profile)
+        if local_presets:
+            self.assertEqual(old_rendered.count("allowedAgentPresets: [ review ]"), 2)
+            if split_helpers:
+                old_rendered = old_rendered.replace(
+                    "allowedAgentPresets: [ review ]",
+                    "allowedAgentPresets: [ local-helper, review ]",
+                    1,
+                )
+                old_rendered = old_rendered.replace(
+                    "allowedAgentPresets: [ review ]",
+                    "allowedAgentPresets: [ local-second, review ]",
+                    1,
+                )
+            else:
+                old_rendered = old_rendered.replace(
+                    "allowedAgentPresets: [ review ]",
+                    "allowedAgentPresets: [ local-helper, local-second, review ]",
+                )
+            local_entries = """    - id: preset-local-helper
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: local-helper
+        name: "Local Helper"
+        order: 99
+        plugins:
+          - *shared-skill
+          - id: local-helper-boundary
+            name: "file:///local/helpers/local-helper.mjs"
+    - id: preset-local-second
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: local-second
+        name: "Local Second"
+        description: >-
+          Local text ending with a hash line
+          #
+        order: 99
+        plugins:
+          - *shared-skill
+"""
+            marker = "    # END DSH PTC WORKFLOW"
+            self.assertEqual(old_rendered.count(marker), 1)
+            old_rendered = old_rendered.replace(marker, local_entries + marker)
         research = """    # BEGIN DSH RESEARCH MANAGER
 - insert:
     - id: preset-research
@@ -141,9 +188,55 @@ class SyncProfileTests(unittest.TestCase):
         if assets_extra:
             assets.update(assets_extra)
         archive = root / "release.zip"
-        make_archive(archive, build_template(template_version), assets)
+        new_template = build_template(template_version)
+        catalog = ["astra", "general"]
+        if extra_preset:
+            extra_block = """    - id: preset-new-model
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: new-model
+        name: "New Model"
+        order: 2.99
+        plugins:
+          - *shared-skill
+"""
+            marker = "    # END DSH PTC WORKFLOW"
+            self.assertEqual(new_template.count(marker), 1)
+            new_template = new_template.replace(marker, extra_block + marker)
+            catalog.append("new-model")
+        if rename_anchor:
+            new_template = new_template.replace("&shared-skill", "&renamed-skill").replace("*shared-skill", "*renamed-skill")
+        make_archive(archive, new_template, assets, catalog=tuple(catalog))
         old_hashes = {target: DIGEST(data) for target, data in local.items()}
         return profile, archive, local, old_hashes
+
+    def _load_patch(self, text):
+        loader = sync_profile.update_prompts_yaml_loader()
+        document = sync_profile.yaml.load(text, Loader=loader)
+        return document, sync_profile._preset_map(document)
+
+    def _allowed_lists(self, document):
+        found = []
+
+        def walk(node):
+            if isinstance(node, dict):
+                for key, value in node.items():
+                    if key == "allowedAgentPresets" and isinstance(value, list):
+                        found.append(value)
+                    walk(value)
+            elif isinstance(node, list):
+                for value in node:
+                    walk(value)
+
+        walk(document)
+        return found
+
+    def _write_job(self, job, pending, new_patch):
+        for target, data in pending.items():
+            destination = job / "new" / target
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes(data)
+        (job / "new" / "cordis.patch.yml").write_bytes(new_patch)
 
     def test_rc3_template_uses_current_plugin_names(self):
         template = (presets.PRESETS / "ptc.patch.yml.in").read_text(encoding="utf-8")
@@ -211,6 +304,102 @@ class SyncProfileTests(unittest.TestCase):
             self.assertFalse(again["changed"])
             self.assertIsNone(new_patch_again)
             self.assertEqual(pending_again, {})
+
+    def test_local_presets_and_their_allowlist_entries_survive_update(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            profile, archive, local, old_hashes = self.make_case(root, local_presets=True)
+            known = lambda _root, target: {old_hashes[target]} if target in old_hashes else set()
+            with patch.object(sync_profile, "_known_hashes", side_effect=known):
+                plan, new_patch, pending = sync_profile.analyze(profile, archive)
+            self.assertTrue(plan["ok"], plan["conflicts"])
+            self.assertTrue(plan["patchChanged"])
+            self.assertEqual(plan["presetIds"], ["astra", "general"])
+            before = (profile / "cordis.patch.yml").read_text(encoding="utf-8-sig").replace("\r\n", "\n")
+            new_patch_text = new_patch.decode("utf-8-sig")
+            old_doc, old_map = self._load_patch(before)
+            new_doc, new_map = self._load_patch(new_patch_text)
+            self.assertIn('name: "Workflow 2"', new_patch_text)
+            self.assertEqual(new_patch_text.count("- id: preset-local-helper"), 1)
+            self.assertEqual(new_patch_text.count("- id: preset-local-second"), 1)
+            self.assertLess(new_patch_text.index("- id: preset-local-second"), new_patch_text.index("# END DSH PTC WORKFLOW"))
+            for key in ("preset-local-helper", "preset-local-second"):
+                self.assertEqual(new_map[key], old_map[key])
+            lists = self._allowed_lists(new_doc)
+            self.assertGreaterEqual(len(lists), 2)
+            for items in lists:
+                self.assertEqual(items[:2], ["local-helper", "local-second"])
+                self.assertIn("review", items)
+
+            job = root / "job"
+            self._write_job(job, pending, new_patch)
+            sync_profile.apply_update(job, plan)
+            after = (profile / "cordis.patch.yml").read_text(encoding="utf-8-sig").replace("\r\n", "\n")
+            after_doc, after_map = self._load_patch(after)
+            self.assertIn('name: "Workflow 2"', after)
+            for key in ("preset-local-helper", "preset-local-second"):
+                self.assertEqual(after_map[key], old_map[key])
+            self.assertIn("Local text ending with a hash line\n          #", after)
+
+            with patch.object(sync_profile, "_known_hashes", side_effect=known):
+                again, again_patch, again_pending = sync_profile.analyze(profile, archive)
+            self.assertTrue(again["ok"], again["conflicts"])
+            self.assertFalse(again["changed"])
+            self.assertIsNone(again_patch)
+            self.assertEqual(again_pending, {})
+
+    def test_local_allowlist_permissions_stay_within_their_old_blocks(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            profile, archive, local, old_hashes = self.make_case(root, local_presets=True, split_helpers=True)
+            known = lambda _root, target: {old_hashes[target]} if target in old_hashes else set()
+            with patch.object(sync_profile, "_known_hashes", side_effect=known):
+                plan, new_patch, _ = sync_profile.analyze(profile, archive)
+            self.assertTrue(plan["ok"], plan["conflicts"])
+            text = new_patch.decode("utf-8-sig")
+            blocks, _, _ = sync_profile._managed_blocks(text, ["astra", "general"])
+            loader = sync_profile.update_prompts_yaml_loader()
+            astra_lists = self._allowed_lists(sync_profile.yaml.load(blocks["astra"], Loader=loader))
+            rest_lists = self._allowed_lists(sync_profile.yaml.load(blocks["rest"], Loader=loader))
+            self.assertTrue(astra_lists and rest_lists)
+            self.assertTrue(all("local-helper" in items for items in astra_lists))
+            self.assertTrue(all("local-second" not in items for items in astra_lists))
+            self.assertTrue(all("local-second" in items for items in rest_lists))
+            self.assertTrue(all("local-helper" not in items for items in rest_lists))
+
+    def test_archive_can_add_a_new_managed_preset(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            profile, archive, local, old_hashes = self.make_case(root, extra_preset=True)
+            known = lambda _root, target: {old_hashes[target]} if target in old_hashes else set()
+            with patch.object(sync_profile, "_known_hashes", side_effect=known):
+                plan, new_patch, pending = sync_profile.analyze(profile, archive)
+            self.assertTrue(plan["ok"], plan["conflicts"])
+            self.assertTrue(plan["patchChanged"])
+            self.assertEqual(plan["presetIds"], ["astra", "general", "new-model"])
+            _, new_map = self._load_patch(new_patch.decode("utf-8-sig"))
+            self.assertEqual(new_map["preset-new-model"]["config"]["name"], "New Model")
+            self.assertEqual(new_map["preset-general"]["config"]["name"], "Workflow 2")
+            job = root / "job"
+            self._write_job(job, pending, new_patch)
+            sync_profile.apply_update(job, plan)
+            with patch.object(sync_profile, "_known_hashes", side_effect=known):
+                again, again_patch, again_pending = sync_profile.analyze(profile, archive)
+            self.assertTrue(again["ok"], again["conflicts"])
+            self.assertFalse(again["changed"])
+            self.assertIsNone(again_patch)
+            self.assertEqual(again_pending, {})
+
+    def test_local_preset_without_matching_anchor_blocks_update(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            profile, archive, local, old_hashes = self.make_case(root, local_presets=True, rename_anchor=True)
+            known = lambda _root, target: {old_hashes[target]} if target in old_hashes else set()
+            before = (profile / "cordis.patch.yml").read_bytes()
+            with patch.object(sync_profile, "_known_hashes", side_effect=known):
+                with self.assertRaisesRegex(ValueError, "Локальные пресеты несовместимы"):
+                    sync_profile.analyze(profile, archive)
+            self.assertEqual((profile / "cordis.patch.yml").read_bytes(), before)
 
     def test_shared_delegation_change_requires_manual_review(self):
         with TemporaryDirectory() as temp:

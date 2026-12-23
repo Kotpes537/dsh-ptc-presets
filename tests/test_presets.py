@@ -55,9 +55,11 @@ class PresetTests(unittest.TestCase):
 
     def test_configuration_catalog_and_archive_references(self):
         lock, catalog = presets.spec()
-        self.assertEqual(len(catalog), 57)
-        self.assertEqual(len(lock["prompts"]), 20)
+        self.assertEqual(len(catalog), 61)
+        self.assertEqual(len(lock["prompts"]), 22)
         self.assertIn({"id": "glm-5-4", "name": "GLM-5.4"}, catalog)
+        for name in ("Claude Opus 5.6", "Claude Opus 5.6 Full", "Claude Sonnet 5.6", "Claude Sonnet 5.6 Full"):
+            self.assertIn(name, {item["name"] for item in catalog})
         self.assertFalse(any(item["id"].startswith("ptc-workflow-deepseek") for item in catalog))
         self.assertFalse(any(item["name"].startswith("PTC ") for item in catalog))
         declared_paths = {item["target"] for item in lock["prompts"]}
@@ -85,7 +87,26 @@ class PresetTests(unittest.TestCase):
         block = template.split("    - id: preset-glm-5-4\n", 1)[1].split("\n    - id: ", 1)[0]
         self.assertIn("config: { variant: glm-5-4 }", block)
         self.assertEqual(presets.prompt_targets(template, {"glm-5-4"}, lock["prompts"]), [])
-        self.assertEqual(len({item["name"] for item in catalog}), 57)
+        self.assertEqual(len({item["name"] for item in catalog}), 61)
+
+    def test_claude_56_cards_use_own_adapted_and_full_sources(self):
+        lock, catalog = presets.spec()
+        template = (presets.PRESETS / "ptc.patch.yml.in").read_text(encoding="utf-8")
+        budget = (presets.PRESETS / "local-plugins/ptc-astra/delegation-budget.mjs").read_text(encoding="utf-8")
+        managed = set(re.findall(r"'([a-z0-9-]+)'", budget.split("const managedPresets = new Set([", 1)[1].split("]);", 1)[0]))
+        self.assertLessEqual({item["id"] for item in catalog} - {"review"}, managed)
+        expected = {
+            "opus-5-6": ("Anthropic/claude-code/claude-code-opus-5.6.md", [[15, 83], [89, 90], [92, 127], [236, 335]]),
+            "sonnet-5-6": ("Anthropic/claude-code/claude-code-sonnet-5.6.md", [[15, 83], [89, 90], [92, 131], [240, 337]]),
+        }
+        for variant, (path, lines) in expected.items():
+            block = template.split("    - id: preset-" + variant + "\n", 1)[1].split("\n    - id: ", 1)[0]
+            self.assertIn("config: { variant: anthropic }", block)
+            self.assertEqual(presets.prompt_targets(template, {variant}, lock["prompts"]), [])
+            full, = presets.prompt_targets(template, {variant + "-full"}, lock["prompts"])
+            self.assertEqual(full["path"], path)
+            self.assertEqual(full["lines"], lines)
+            self.assertEqual(full["revision"], "b0a3126c7ca92fad7a1fe1ee44acaab8292ed563")
 
     def test_astra_63_selective_sources(self):
         lock, catalog = presets.spec()

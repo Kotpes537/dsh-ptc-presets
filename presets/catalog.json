@@ -48,6 +48,14 @@
     "name": "Claude Sonnet 5.5 Full"
   },
   {
+    "id": "opus-5-6-full",
+    "name": "Claude Opus 5.6 Full"
+  },
+  {
+    "id": "sonnet-5-6-full",
+    "name": "Claude Sonnet 5.6 Full"
+  },
+  {
     "id": "astra-6-3-full",
     "name": "GPT-6.3 Astra Full"
   },
@@ -122,6 +130,14 @@
   {
     "id": "sonnet-5-5",
     "name": "Claude Sonnet 5.5"
+  },
+  {
+    "id": "opus-5-6",
+    "name": "Claude Opus 5.6"
+  },
+  {
+    "id": "sonnet-5-6",
+    "name": "Claude Sonnet 5.6"
   },
   {
     "id": "astra-6-3",

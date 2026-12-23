@@ -6,6 +6,8 @@ export const name = 'dsh-ptc-full-model-prompt';
 export const inject = ['systemPrompt', 'tools', 'llm'];
 
 const promptFiles = {
+  'claude-opus-5-6': 'claude-opus-5-6.md',
+  'claude-sonnet-5-6': 'claude-sonnet-5-6.md',
   'claude-opus-5-5': 'claude-opus-5-5.md',
   'claude-sonnet-5-5': 'claude-sonnet-5-5.md',
   'openai-astra-6-3': 'openai-astra-6-3.md',
