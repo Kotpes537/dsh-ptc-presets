@@ -96,8 +96,8 @@ class PresetTests(unittest.TestCase):
         managed = set(re.findall(r"'([a-z0-9-]+)'", budget.split("const managedPresets = new Set([", 1)[1].split("]);", 1)[0]))
         self.assertLessEqual({item["id"] for item in catalog} - {"review"}, managed)
         expected = {
-            "opus-5-6": ("Anthropic/claude-code/claude-code-opus-5.6.md", [[15, 83], [89, 90], [92, 127], [236, 335]]),
-            "sonnet-5-6": ("Anthropic/claude-code/claude-code-sonnet-5.6.md", [[15, 83], [89, 90], [92, 131], [240, 337]]),
+            "opus-5-6": ("Anthropic/claude-code/claude-code-opus-5.6.md", [[15, 83], [89, 90], [92, 129], [238, 343]]),
+            "sonnet-5-6": ("Anthropic/claude-code/claude-code-sonnet-5.6.md", [[15, 83], [89, 90], [92, 133], [242, 345]]),
         }
         for variant, (path, lines) in expected.items():
             block = template.split("    - id: preset-" + variant + "\n", 1)[1].split("\n    - id: ", 1)[0]
@@ -106,7 +106,7 @@ class PresetTests(unittest.TestCase):
             full, = presets.prompt_targets(template, {variant + "-full"}, lock["prompts"])
             self.assertEqual(full["path"], path)
             self.assertEqual(full["lines"], lines)
-            self.assertEqual(full["revision"], "b0a3126c7ca92fad7a1fe1ee44acaab8292ed563")
+            self.assertEqual(full["revision"], "b805324127e6ba43fda2d1d39b4c8633d6ffe3dd")
 
     def test_astra_63_selective_sources(self):
         lock, catalog = presets.spec()

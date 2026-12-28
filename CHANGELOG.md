@@ -1,5 +1,11 @@
 # Изменения
 
+## 0.1.12
+
+- Проверены изменения `asgeirtj/system_prompts_leaks` до `b8053241`: после обновления Claude Code до 2.1.358 перепривязаны десять источников, включая Opus 5.6 и Sonnet 5.6, пересчитаны диапазоны и SHA-256. Новых моделей и карточек нет; в каталоге по-прежнему 61 пресет и 22 закреплённых файла исходных текстов.
+- В восьми ранее существовавших источниках Claude Code (все, кроме Opus 5.6 и Sonnet 5.6) вернулся абзац `When you have enough information to act, act.` в прежней редакции: действовать при достаточной информации, не пересматривать принятые решения и давать рекомендацию вместо полного обзора вариантов. В Opus 5.6 и Sonnet 5.6 он появился впервые. В пяти полных извлечениях Opus 5.5, Opus 5.6, Sonnet 5.5, Sonnet 5.6 и Fable 5.2 Full теперь есть разделы claude.ai Gmail, Google Calendar и Google Drive: в Opus 5.5, Sonnet 5.5 и Fable 5.2 они вернулись, в Opus 5.6 и Sonnet 5.6 появились впервые. Список `anthropic-skills` в них сократился с 15 до 11 пунктов: удалены `deep-research`, `google-workspace`, `import-memory`, `morning`, `skill-creator`, добавлен `claude-science-migration`, расширено описание `android-widget-builder`.
+- Добавлен [обзор источников от 28 декабря](docs/upstream-review-2026-12-28.md); обновлены `SOURCES.md`, `MODEL-PRESETS.md`, `SOURCE-NOTES.md`, `FABLE-SOURCE.md`, README и ожидания тестов. Адаптированные инструкции, каталог и правила делегирования не менялись.
+
 ## 0.1.11
 
 - Проверены изменения `asgeirtj/system_prompts_leaks` до `b0a3126c`: восемь источников Claude Code перепривязаны к новой ревизии, диапазоны и SHA-256 обновлены. Из закреплённых текстов удалён абзац `When you have enough information to act, act.`; в Opus 5.5, Sonnet 5.5 и Fable 5.2 обновлены строка Environment, список MCP и набор навыков.
